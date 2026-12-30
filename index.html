@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>New Products Collection | HUACENT</title>
+    <style>
+      :root {
+        --navy: #0a1628;
+        --gold: #c9a455;
+        --ink: #0f1a2b;
+        --muted: #66788f;
+        --line: rgba(15, 26, 43, 0.12);
+        --bg: #f4f6fa;
+        --shadow: 0 8px 22px rgba(10, 22, 40, 0.07);
+        font-family: "Helvetica Neue", Arial, "Microsoft YaHei", "Noto Sans", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--ink); }
+      a { color: inherit; text-decoration: none; }
+      img { display: block; max-width: 100%; }
+      button, select { font-family: inherit; }
+
+      .wrap { width: min(1400px, calc(100vw - 28px)); margin: 0 auto; }
+
+      /* ---------- top bar ---------- */
+      .topbar { background: linear-gradient(150deg, #081222, #0a1628 60%, #10233d); color: #fff; padding: 14px 0 16px; }
+      .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; background: #fff; padding: 3px; object-fit: contain; }
+      .brand-name { font-size: 14.5px; font-weight: 800; letter-spacing: 0.16em; }
+      .brand-sub { margin-top: 2px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+
+      .topbar-right { display: flex; align-items: center; gap: 12px; }
+      .topbar-meta { font-size: 11.5px; color: rgba(255,255,255,0.6); }
+
+      .lang-picker {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px 4px 10px;
+        border: 1px solid rgba(255,255,255,0.26);
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+      }
+      .lang-picker svg { width: 14px; height: 14px; color: rgba(255,255,255,0.7); flex: none; }
+      .lang-picker select {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        padding: 3px 16px 3px 0;
+        cursor: pointer;
+        outline: none;
+      }
+      .lang-picker select option { color: #0f1a2b; background: #fff; }
+
+      /* ---------- layout ---------- */
+      .layout { display: grid; grid-template-columns: 264px 1fr; gap: 16px; align-items: start; padding: 16px 0 40px; }
+
+      .panel { border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+
+      .panel-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 12px 13px;
+        background: linear-gradient(150deg, #0a1628, #10233d);
+        color: #fff;
+      }
+      .panel-head h2 { margin: 0; font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; }
+      .panel-head span { font-size: 10.5px; color: rgba(255,255,255,0.62); }
+
+      /* ---------- 目录 ---------- */
+      .cats { padding: 8px; }
+      .cat {
+        display: flex; align-items: center; gap: 8px;
+        width: 100%; padding: 10px; margin-bottom: 5px;
+        border: 1px solid var(--line); border-radius: 9px;
+        background: #fff; text-align: left; cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+      }
+      .cat:hover { border-color: rgba(201,164,85,0.7); background: #fbfcfe; }
+      .cat.active { background: #eef3fb; border-color: rgba(201,164,85,0.8); }
+      .cat .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #cfd8e6; }
+      .cat.active .dot { background: var(--gold); }
+      .cat-main { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; line-height: 1.35; }
+      .cat.all .cat-main { color: #8a6c25; }
+      .cat-n { flex: none; font-size: 10.5px; font-weight: 800; color: #8a6c25; }
+
+      /* ---------- 产品区 ---------- */
+      .content-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        background: #fbfcfe;
+      }
+      .content-head b { font-size: 13px; font-weight: 800; }
+      .content-head i { font-style: normal; font-size: 10.5px; color: var(--muted); }
+
+      .grid-area { padding: 14px; }
+      .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+      .card {
+        display: flex; flex-direction: column;
+        padding: 0; border: 1px solid var(--line); border-radius: 11px;
+        background: #fff; overflow: hidden; cursor: pointer; text-align: left;
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      }
+      .card:hover { transform: translateY(-3px); border-color: rgba(201,164,85,0.65); box-shadow: 0 12px 26px rgba(10,22,40,0.12); }
+      .card-media { position: relative; aspect-ratio: 1 / 1; background: #eef1f6; overflow: hidden; }
+      .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+      .card:hover .card-media img { transform: scale(1.04); }
+      .card-no {
+        position: absolute; top: 8px; left: 8px;
+        padding: 2px 7px; border-radius: 6px;
+        background: rgba(10,22,40,0.86); color: #fff;
+        font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em;
+      }
+      .card-name {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        padding: 9px 10px 11px;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1.45;
+        min-height: calc(3 * 1.45em + 20px);
+        overflow-wrap: anywhere;
+      }
+
+      .pager {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        padding: 4px 14px 16px;
+      }
+      .pg-btn {
+        padding: 7px 13px; border: 1px solid var(--line); border-radius: 8px;
+        background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer;
+      }
+      .pg-btn:hover:not(:disabled) { border-color: rgba(201,164,85,0.8); }
+      .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+      .pg-info { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+      /* ---------- 详情 ---------- */
+      .detail-view { padding: 14px 16px 20px; }
+      .back-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        margin: 0 0 12px; padding: 7px 12px;
+        border: 1px solid var(--line); border-radius: 8px;
+        background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer;
+      }
+      .back-btn:hover { border-color: rgba(201,164,85,0.8); }
+
+      .detail-head { display: flex; align-items: flex-start; gap: 11px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+      .detail-no { flex: none; padding: 4px 9px; border-radius: 7px; background: var(--navy); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; }
+      .detail-title { margin: 0; font-size: clamp(14px, 1.4vw, 17px); font-weight: 800; line-height: 1.45; }
+      .detail-meta { margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+      .detail-meta b { color: #a8812f; font-weight: 700; }
+
+      .detail-body { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 16px; align-items: start; padding-top: 14px; }
+      .detail-media { border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: #fff; }
+      .detail-media img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
+
+      .blocks { display: grid; gap: 12px; }
+      .block { padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 9px; background: #fcfdff; }
+      .block h3 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 7px; font-size: 12.5px; font-weight: 800; }
+      .block h3 em { font-style: normal; font-size: 10px; font-weight: 600; color: var(--muted); }
+      .block p, .block ul { margin: 0; font-size: 12.5px; line-height: 1.75; color: #2c3a4d; }
+      .block ul { padding-left: 16px; }
+      .block table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      .block table td { padding: 5px 0; border-bottom: 1px dashed var(--line); color: #2c3a4d; vertical-align: top; }
+      .block table td:first-child { width: 44%; color: var(--muted); font-weight: 600; }
+      .block table tr:last-child td { border-bottom: 0; }
+      .todo { display: inline-block; padding: 2px 8px; border-radius: 5px; background: #fff6e2; color: #9a7420; font-size: 11px; font-weight: 700; }
+
+      .foot-note { padding: 0 0 30px; font-size: 11px; line-height: 1.7; color: var(--muted); }
+      .hidden { display: none !important; }
+
+      [dir="rtl"] .block { border-left: 0; border-right: 3px solid var(--gold); }
+
+      @media (max-width: 1180px) {
+        .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .detail-body { grid-template-columns: 0.6fr 1.4fr; }
+      }
+
+      @media (max-width: 900px) {
+        .wrap { width: calc(100vw - 20px); }
+        .layout { grid-template-columns: 1fr; gap: 12px; padding: 12px 0 30px; }
+        .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .detail-body { grid-template-columns: 1fr; }
+        .detail-media img { aspect-ratio: 4 / 3; }
+        .topbar-meta { display: none; }
+        .card-name { font-size: 11px; }
+
+        .layout[data-view="grid"] .cat-panel,
+        .layout[data-view="detail"] .cat-panel,
+        .layout[data-view="detail"] .content-panel { display: none; }
+        .layout[data-view="cats"] .content-panel { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap">
+        <div class="topbar-row">
+          <div class="brand">
+            <img src="https://sc01.alicdn.com/kf/H5543ad3a51c9409ebf37ec550a25c9a9f.png" alt="HUACENT" />
+            <div>
+              <div class="brand-name">HUACENT</div>
+              <div class="brand-sub" id="brand-sub">New Products Collection</div>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <span class="topbar-meta">Dongguan Huacent Industrial Development Co., Ltd.</span>
+            <label class="lang-picker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+              <select id="lang-select" aria-label="Language"></select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="layout" id="layout" data-view="grid">
+        <aside class="panel cat-panel">
+          <div class="panel-head">
+            <h2 id="cat-title">Categories</h2>
+            <span id="cat-count"></span>
+          </div>
+          <div class="cats" id="cats"></div>
+        </aside>
+
+        <section class="panel content-panel">
+          <!-- 网格视图 -->
+          <div id="grid-view">
+            <button class="back-btn hidden" id="back-cats" type="button">←</button>
+            <div class="content-head">
+              <b id="content-title"></b>
+              <i id="content-tip"></i>
+            </div>
+            <div class="grid-area"><div class="grid" id="grid"></div></div>
+            <div class="pager">
+              <button class="pg-btn" id="pg-prev" type="button"></button>
+              <span class="pg-info" id="pg-info"></span>
+              <button class="pg-btn" id="pg-next" type="button"></button>
+            </div>
+          </div>
+
+          <!-- 详情视图 -->
+          <div id="detail-view" class="detail-view hidden">
+            <button class="back-btn" id="back-grid" type="button"></button>
+            <div class="detail-head">
+              <span class="detail-no" id="detail-no"></span>
+              <div>
+                <h1 class="detail-title" id="detail-title"></h1>
+                <div class="detail-meta" id="detail-meta"></div>
+              </div>
+            </div>
+            <div class="detail-body">
+              <div class="detail-media"><img id="detail-img" src="" alt="" /></div>
+              <div class="blocks">
+                <div class="block">
+                  <h3><span id="h-desc"></span><em class="sub-en" id="h-desc-en">Product Description</em></h3>
+                  <div id="detail-desc"></div>
+                </div>
+                <div class="block">
+                  <h3><span id="h-points"></span><em class="sub-en" id="h-points-en">Key Selling Points</em></h3>
+                  <div id="detail-points"></div>
+                </div>
+                <div class="block">
+                  <h3><span id="h-size"></span><em class="sub-en" id="h-size-en">Dimensions</em></h3>
+                  <div id="detail-size"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <p class="foot-note" id="foot-note"></p>
+    </div>
+
+    <script>
+      // ---------------- 数据 ----------------
+      // 分类：names 内为各语言显示名
+      const CATEGORIES = [
+        { key: 'all', names: { en: 'All Products', zh: '产品总览', es: 'Todos los productos', pt: 'Todos os produtos', fr: 'Tous les produits', de: 'Alle Produkte', ru: 'Все товары', ja: '全商品', ko: '전체 상품', ar: 'كل المنتجات', it: 'Tutti i prodotti' } },
+        { key: 'magnetic-case', names: { en: 'Magnetic Card Cases', zh: '磁吸卡砖', es: 'Fundas magnéticas', pt: 'Capas magnéticas', fr: 'Étuis magnétiques', de: 'Magnetische Kartenhüllen', ru: 'Магнитные кейсы', ja: 'マグネットカードケース', ko: '자석 카드 케이스', ar: 'علب بطاقات مغناطيسية', it: 'Custodie magnetiche' } },
+        { key: 'slab-frame', names: { en: 'Graded Slab Frames', zh: '评级卡砖展示框', es: 'Marcos para slabs', pt: 'Molduras para slabs', fr: 'Cadres pour slabs', de: 'Rahmen für Graded Slabs', ru: 'Рамки для слэбов', ja: 'スラブ用フレーム', ko: '슬랩 프레임', ar: 'إطارات السليبات', it: 'Cornici per slab' } },
+        { key: 'slab-bumper', names: { en: 'Slab Bumpers', zh: '卡砖护角', es: 'Protectores de esquinas', pt: 'Protetores de canto', fr: 'Protections de coins', de: 'Slab-Eckschoner', ru: 'Бамперы для слэбов', ja: 'スラブバンパー', ko: '슬랩 범퍼', ar: 'واقيات حواف السليبات', it: 'Paraurti per slab' } },
+        { key: 'rigid-sleeve', names: { en: 'Rigid Sleeves & Top Loaders', zh: '硬卡套', es: 'Fundas rígidas y top loaders', pt: 'Capas rígidas e top loaders', fr: 'Étuis rigides et top loaders', de: 'Starre Hüllen & Toploader', ru: 'Жёсткие чехлы и топлоадеры', ja: '硬質スリーブ・トップローダー', ko: '경질 슬리브·톱로더', ar: 'أغلفة صلبة وتوب لودر', it: 'Custodie rigide e top loader' } },
+        { key: 'magnetic-frame', names: { en: 'Magnetic Photo Frames', zh: '磁吸相框', es: 'Marcos de fotos magnéticos', pt: 'Porta-retratos magnéticos', fr: 'Cadres photo magnétiques', de: 'Magnetische Fotorahmen', ru: 'Магнитные фоторамки', ja: 'マグネットフォトフレーム', ko: '자석 포토 프레임', ar: 'إطارات صور مغناطيسية', it: 'Portafoto magnetici' } },
+        { key: 'album-storage', names: { en: 'Albums & Storage', zh: '卡册与收纳', es: 'Álbumes y almacenaje', pt: 'Álbuns e armazenamento', fr: 'Albums et rangement', de: 'Alben & Aufbewahrung', ru: 'Альбомы и хранение', ja: 'アルバム・収納', ko: '앨범·보관', ar: 'ألبومات وتخزين', it: 'Album e contenitori' } },
+        { key: 'board-game', names: { en: 'Board Game Accessories', zh: '桌游配件', es: 'Accesorios de juegos de mesa', pt: 'Acessórios de jogos de tabuleiro', fr: 'Accessoires de jeux de société', de: 'Brettspiel-Zubehör', ru: 'Аксессуары для настольных игр', ja: 'ボードゲーム用品', ko: '보드게임 액세서리', ar: 'ملحقات ألعاب الطاولة', it: 'Accessori per giochi da tavolo' } },
+      ];
+
+      const PRODUCTS = [
+        {
+          id: '1602031942656',
+          name: 'Custom Logo 35PT Magnetic Holder Case Frame With Secure Closure, Open Display Storage Box for Collectible Trading Cards',
+          cat: 'magnetic-case',
+          img: 'https://sc04.alicdn.com/kf/H0021704649564203b48ce7d91e0bdc13Y/Custom-logo-35PT-Magnetic-Holder-Case-Frame.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602020723167',
+          name: 'Double Magnet Trading Card Case 35PT UV Blocking One-Touch Card Protector with Stackable Grooves for Game Cards',
+          cat: 'magnetic-case',
+          img: 'https://sc04.alicdn.com/kf/H149dbc25e58e42739112a34321836ad2P/Double-Magnet-Trading-Card-Case-35PT-UV.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1601611641919',
+          name: 'Wholesale Custom Logo Ultra Clear UV-Proof Magnetic Acrylic Card Holder Case, One-Touch Design for Sports Trading Cards',
+          cat: 'magnetic-case',
+          img: 'https://sc04.alicdn.com/kf/H7cc3a30e53e34c7693979436af801c755/Wholesale-Custom-Logo-Ultra-Clear-UV-Proof.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1601961205883',
+          name: 'Premium Lightweight Shatterproof Plastic 35PT Magnetic Graded Card Slab Guard Display Case Frame',
+          cat: 'magnetic-case',
+          img: 'https://sc04.alicdn.com/kf/H8f634fa7cf4e49ee8d1e0728671591e0L/Factory-Premium-Lightweight-Shatterproof-Plastic-35PT-Magnetic.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602030244027',
+          name: 'Clear Hard Case Foldable Kickstand Frame Graded Collectible Trading Card Slab Holder with Built-in Stand',
+          cat: 'slab-frame',
+          img: 'https://sc04.alicdn.com/kf/Hb6eed4f84b744f01b36f0c7d2bcbacccs/New-Clear-Hard-Case-Foldable-Kickstand-Frame.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1601961264960',
+          name: 'High-Clarity UV-Resistant PVC Panel Magnetic Closure Graded Card Slab Display Collection Case',
+          cat: 'slab-frame',
+          img: 'https://sc04.alicdn.com/kf/H9d3070ec586045a092e66376b747f7ba3/High-clarity-UV-resistant-PVC-Panel-Magnetic.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602021298278',
+          name: 'Multi-Color Top-Loading Slab Bumper Shell, Graded Card Slab Protective Bumper Case for Standard Slabs',
+          cat: 'slab-bumper',
+          img: 'https://sc04.alicdn.com/kf/He86e13126ff14d65a0a5a306ffc8f590g/Multi-Color-Top-Loading-Slab-Bumper-Shell.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602020632153',
+          name: 'Premium Luminescent TPU Trading Card Slab Bumper, Shockproof Edge Guard Anti-Scratch Graded Card Protector',
+          cat: 'slab-bumper',
+          img: 'https://sc04.alicdn.com/kf/H550b5d54c333482880dd6a77d85edf9eV/Premium-Luminescent-TPU-Sports-Game-Trading-Card.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602022604317',
+          name: 'Custom Rigid Plastic Magazine Photo Art Portfolio Poster Display Protector Sleeve Holder Top Loader with Cover Film',
+          cat: 'rigid-sleeve',
+          img: 'https://sc04.alicdn.com/kf/H4e4cff5896f0409fb5f0e4cdc0ca78e5W/Custom-Rigid-Plastic-Magazine-Photo-Art-Portfolio.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602020952790',
+          name: 'Custom Rigid PVC ID Card Badge Holder, Vertical Clear Hard Plastic Card Sleeve with Peel Film and Lanyard Slot',
+          cat: 'rigid-sleeve',
+          img: 'https://sc04.alicdn.com/kf/H78c599f84e0d4fb9b5974aaf89bc8b37m/Custom-Rigid-PVC-ID-Card-Office-Work.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602031809961',
+          name: 'Black Film Cover Low-Reflection Magnetic Photo Picture Poster Gift Card Sleeve Frame for Refrigerator',
+          cat: 'magnetic-frame',
+          img: 'https://sc04.alicdn.com/kf/H7641245cb7ce4f59b8531767bf153443H/Home-Office-School-Black-Film-Cover-Less.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602030801104',
+          name: 'Clear Magnetic Photo Frame Pocket Holder, Colorful Picture Display Sleeve for Refrigerator and Wall',
+          cat: 'magnetic-frame',
+          img: 'https://sc04.alicdn.com/kf/Hd4d2b1b0116d4654bec7db3b80a99e02C/Factory-Horizontal-Vertical-Home-clear-Magnetic-Photo.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602007232498',
+          name: 'Mini 1-Pocket 3x4 Top Loader Album, Portable PU Single Pocket Zipper Binder with Lanyard',
+          cat: 'album-storage',
+          img: 'https://sc04.alicdn.com/kf/H358dedee659f4ec1ad8d8b561903209cg/Custom-Mini-1-Pocket-3x4-Top-Loader.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602011536898',
+          name: 'Large Capacity Portable Lockable Trading Card Storage Box Organizer with 6 Foam Dividers',
+          cat: 'album-storage',
+          img: 'https://sc04.alicdn.com/kf/Hb872fb7e90a244858745292d8bf3f08bP/factory-premium-large-capacity-Portable-Lockable-trading.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602007948337',
+          name: 'Custom Logo Non-Slip Base Clear Tile Holder Trays, Clear Mahjong Racks with Pushers',
+          cat: 'board-game',
+          img: 'https://sc04.alicdn.com/kf/Hba26a7697e6c42a992897e8ed65d1efcu/Custom-logo-Multiple-Color-Premium-Non-Slip.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+        {
+          id: '1602003605338',
+          name: 'Rotating Card Caddy 2-Deck Clear Acrylic Playing Card Tray, 360° Swivel Dealer Shoe Draw and Discard Holder',
+          cat: 'board-game',
+          img: 'https://sc04.alicdn.com/kf/H1aad894a535a44db83d75a0871e14d7ff/Rotating-Card-Caddy-2-Deck-Clear-Acrylic.png_350x350.png',
+          desc: '', points: [], size: [],
+        },
+      ];
+
+      const LANGS = [
+        { code: 'en', label: 'English' },
+        { code: 'es', label: 'Español' },
+        { code: 'pt', label: 'Português' },
+        { code: 'fr', label: 'Français' },
+        { code: 'de', label: 'Deutsch' },
+        { code: 'it', label: 'Italiano' },
+        { code: 'ru', label: 'Русский' },
+        { code: 'ja', label: '日本語' },
+        { code: 'ko', label: '한국어' },
+        { code: 'ar', label: 'العربية' },
+        { code: 'zh', label: '中文' },
+      ];
+
+      const I18N = {
+        en: { title: 'New Products Collection | HUACENT', brandSub: 'New Products Collection', catTitle: 'Categories', catCount: '{n} categories', all: 'All Products', tip: 'Click a product for details', listAll: 'All Products · {n} items', listCat: '{name} · {n} items', prev: 'Prev', next: 'Next', page: 'Page {p} / {t}', back: '← Back to products', descH: 'Description', pointsH: 'Selling points', sizeH: 'Dimensions', todo: 'To be updated', foot: 'Description, selling points and dimensions are pending — this is a draft version.' },
+        zh: { title: '新品合集 | HUACENT', brandSub: '新品合集', catTitle: '产品目录', catCount: '{n} 个分类', all: '产品总览', tip: '点击产品查看详情', listAll: '产品总览 · {n} 款', listCat: '{name} · {n} 款', prev: '上一页', next: '下一页', page: '第 {p} / {t} 页', back: '← 返回产品列表', descH: '产品信息介绍', pointsH: '产品卖点', sizeH: '产品尺寸信息', todo: '待补充', foot: '产品信息介绍 / 卖点 / 尺寸信息待补充，补充后即为最终版本。' },
+        es: { title: 'Novedades | HUACENT', brandSub: 'Novedades', catTitle: 'Categorías', catCount: '{n} categorías', all: 'Todos los productos', tip: 'Haga clic en un producto', listAll: 'Todos los productos · {n}', listCat: '{name} · {n}', prev: 'Anterior', next: 'Siguiente', page: 'Página {p} / {t}', back: '← Volver a productos', descH: 'Descripción', pointsH: 'Ventajas', sizeH: 'Medidas', todo: 'Por completar', foot: 'Descripción, ventajas y medidas pendientes de completar — versión de borrador.' },
+        pt: { title: 'Novidades | HUACENT', brandSub: 'Novidades', catTitle: 'Categorias', catCount: '{n} categorias', all: 'Todos os produtos', tip: 'Clique em um produto', listAll: 'Todos os produtos · {n}', listCat: '{name} · {n}', prev: 'Anterior', next: 'Próxima', page: 'Página {p} / {t}', back: '← Voltar aos produtos', descH: 'Descrição', pointsH: 'Diferenciais', sizeH: 'Medidas', todo: 'A preencher', foot: 'Descrição, diferenciais e medidas a preencher — versão preliminar.' },
+        fr: { title: 'Nouveautés | HUACENT', brandSub: 'Nouveautés', catTitle: 'Catégories', catCount: '{n} catégories', all: 'Tous les produits', tip: 'Cliquez sur un produit', listAll: 'Tous les produits · {n}', listCat: '{name} · {n}', prev: 'Précédent', next: 'Suivant', page: 'Page {p} / {t}', back: '← Retour aux produits', descH: 'Description', pointsH: 'Atouts', sizeH: 'Dimensions', todo: 'À compléter', foot: 'Description, atouts et dimensions à compléter — version provisoire.' },
+        de: { title: 'Neuheiten | HUACENT', brandSub: 'Neuheiten', catTitle: 'Kategorien', catCount: '{n} Kategorien', all: 'Alle Produkte', tip: 'Produkt anklicken für Details', listAll: 'Alle Produkte · {n}', listCat: '{name} · {n}', prev: 'Zurück', next: 'Weiter', page: 'Seite {p} / {t}', back: '← Zurück zu Produkten', descH: 'Beschreibung', pointsH: 'Vorteile', sizeH: 'Maße', todo: 'Noch offen', foot: 'Beschreibung, Vorteile und Maße folgen — Entwurfsversion.' },
+        it: { title: 'Novità | HUACENT', brandSub: 'Novità', catTitle: 'Categorie', catCount: '{n} categorie', all: 'Tutti i prodotti', tip: 'Clicca un prodotto', listAll: 'Tutti i prodotti · {n}', listCat: '{name} · {n}', prev: 'Precedente', next: 'Successivo', page: 'Pagina {p} / {t}', back: '← Torna ai prodotti', descH: 'Descrizione', pointsH: 'Punti di forza', sizeH: 'Misure', todo: 'Da completare', foot: 'Descrizione, punti di forza e misure da completare — versione bozza.' },
+        ru: { title: 'Новинки | HUACENT', brandSub: 'Новинки', catTitle: 'Категории', catCount: '{n} категорий', all: 'Все товары', tip: 'Нажмите на товар', listAll: 'Все товары · {n}', listCat: '{name} · {n}', prev: 'Назад', next: 'Вперёд', page: 'Стр. {p} / {t}', back: '← К списку товаров', descH: 'Описание', pointsH: 'Преимущества', sizeH: 'Размеры', todo: 'Будет добавлено', foot: 'Описание, преимущества и размеры будут добавлены — черновая версия.' },
+        ja: { title: '新商品コレクション | HUACENT', brandSub: '新商品コレクション', catTitle: '商品カテゴリ', catCount: '{n} カテゴリ', all: '全商品', tip: '商品をクリックで詳細', listAll: '全商品 · {n} 点', listCat: '{name} · {n} 点', prev: '前へ', next: '次へ', page: '{p} / {t} ページ', back: '← 商品一覧へ戻る', descH: '商品紹介', pointsH: 'セールスポイント', sizeH: 'サイズ情報', todo: '追記予定', foot: '商品紹介・セールスポイント・サイズ情報は追記予定です（ドラフト版）。' },
+        ko: { title: '신제품 컬렉션 | HUACENT', brandSub: '신제품 컬렉션', catTitle: '제품 카테고리', catCount: '{n}개 카테고리', all: '전체 상품', tip: '제품 클릭 시 상세 보기', listAll: '전체 상품 · {n}개', listCat: '{name} · {n}개', prev: '이전', next: '다음', page: '{p} / {t} 페이지', back: '← 제품 목록으로', descH: '제품 소개', pointsH: '판매 포인트', sizeH: '사이즈 정보', todo: '추가 예정', foot: '제품 소개·판매 포인트·사이즈 정보는 추가 예정입니다(초안).' },
+        ar: { title: 'منتجات جديدة | HUACENT', brandSub: 'منتجات جديدة', catTitle: 'الفئات', catCount: '{n} فئات', all: 'كل المنتجات', tip: 'انقر على المنتج للتفاصيل', listAll: 'كل المنتجات · {n}', listCat: '{name} · {n}', prev: 'السابق', next: 'التالي', page: 'صفحة {p} / {t}', back: '← رجوع إلى المنتجات', descH: 'وصف المنتج', pointsH: 'مزايا المنتج', sizeH: 'المقاسات', todo: 'سيُضاف لاحقًا', foot: 'الوصف والمزايا والمقاسات ستُضاف لاحقًا — نسخة أولية.' },
+      };
+
+      const PAGE_SIZE = 12; // 4 列 × 3 行
+
+      let lang = 'en';
+      try {
+        const saved = localStorage.getItem('huacent-lang');
+        if (saved && I18N[saved]) lang = saved;
+      } catch (e) { /* ignore */ }
+
+      let activeCat = 'all';
+      let page = 1;
+      let currentId = null;
+
+      const t = (key, vars) => {
+        const dict = I18N[lang] || I18N.en;
+        let s = dict[key] != null ? dict[key] : (I18N.en[key] != null ? I18N.en[key] : key);
+        if (vars) Object.keys(vars).forEach((k) => { s = s.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]); });
+        return s;
+      };
+
+      const catOf = (key) => CATEGORIES.find((c) => c.key === key);
+      const catName = (c) => (c.names[lang] || c.names.en);
+      const itemsOf = (key) => (key === 'all' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === key));
+
+      const layout = document.getElementById('layout');
+      const catsEl = document.getElementById('cats');
+      const gridEl = document.getElementById('grid');
+      const gridView = document.getElementById('grid-view');
+      const detailView = document.getElementById('detail-view');
+
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = t('title');
+        document.getElementById('brand-sub').textContent = t('brandSub');
+        document.getElementById('cat-title').textContent = t('catTitle');
+        document.getElementById('cat-count').textContent = t('catCount', { n: CATEGORIES.length - 1 });
+        document.getElementById('content-tip').textContent = t('tip');
+        document.getElementById('pg-prev').textContent = t('prev');
+        document.getElementById('pg-next').textContent = t('next');
+        document.getElementById('back-grid').textContent = t('back');
+        document.getElementById('back-cats').textContent = '←';
+        document.getElementById('h-desc').textContent = t('descH');
+        document.getElementById('h-points').textContent = t('pointsH');
+        document.getElementById('h-size').textContent = t('sizeH');
+        document.getElementById('foot-note').textContent = t('foot');
+        document.querySelectorAll('.sub-en').forEach((el) => {
+          el.style.display = lang === 'en' ? 'none' : '';
+        });
+        document.getElementById('lang-select').value = lang;
+      }
+
+      function renderCats() {
+        catsEl.innerHTML = '';
+        CATEGORIES.forEach((c) => {
+          const n = itemsOf(c.key).length;
+          if (n === 0) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat' + (c.key === 'all' ? ' all' : '') + (c.key === activeCat ? ' active' : '');
+          btn.innerHTML = `<span class="dot"></span><span class="cat-main">${catName(c)}</span><span class="cat-n">${n}</span>`;
+          btn.addEventListener('click', () => {
+            activeCat = c.key;
+            page = 1;
+            renderCats();
+            showGrid();
+            if (window.matchMedia('(max-width: 900px)').matches) {
+              layout.dataset.view = 'grid';
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+          catsEl.appendChild(btn);
+        });
+      }
+
+      function currentItems() {
+        return itemsOf(activeCat);
+      }
+
+      function renderGrid() {
+        const items = currentItems();
+        const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+        if (page > totalPages) page = totalPages;
+        const start = (page - 1) * PAGE_SIZE;
+        const slice = items.slice(start, start + PAGE_SIZE);
+
+        document.getElementById('content-title').textContent = activeCat === 'all'
+          ? t('listAll', { n: items.length })
+          : t('listCat', { name: catName(catOf(activeCat)), n: items.length });
+
+        gridEl.innerHTML = '';
+        slice.forEach((p, i) => {
+          const no = String(start + i + 1).padStart(2, '0');
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'card';
+          card.innerHTML = `
+            <span class="card-media">
+              <img src="${p.img}" alt="${p.name}" loading="lazy" />
+              <span class="card-no">${no}</span>
+            </span>
+            <span class="card-name">${p.name}</span>`;
+          card.addEventListener('click', () => selectProduct(p.id, no));
+          gridEl.appendChild(card);
+        });
+
+        document.getElementById('pg-info').textContent = t('page', { p: page, t: totalPages });
+        document.getElementById('pg-prev').disabled = page <= 1;
+        document.getElementById('pg-next').disabled = page >= totalPages;
+      }
+
+      function showGrid() {
+        gridView.classList.remove('hidden');
+        detailView.classList.add('hidden');
+        currentId = null;
+        renderGrid();
+      }
+
+      function renderDetail(p, no) {
+        document.getElementById('detail-no').textContent = '#' + no;
+        document.getElementById('detail-title').textContent = p.name;
+        const c = catOf(p.cat);
+        document.getElementById('detail-meta').innerHTML = c ? `<b>${catName(c)}</b>` : '';
+        const img = document.getElementById('detail-img');
+        img.src = p.img;
+        img.alt = p.name;
+
+        document.getElementById('detail-desc').innerHTML = p.desc ? `<p>${p.desc}</p>` : `<span class="todo">${t('todo')}</span>`;
+        document.getElementById('detail-points').innerHTML =
+          p.points && p.points.length ? '<ul>' + p.points.map((x) => `<li>${x}</li>`).join('') + '</ul>' : `<span class="todo">${t('todo')}</span>`;
+        document.getElementById('detail-size').innerHTML =
+          p.size && p.size.length ? '<table>' + p.size.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '</table>' : `<span class="todo">${t('todo')}</span>`;
+      }
+
+      function selectProduct(id, no) {
+        const p = PRODUCTS.find((x) => x.id === id);
+        if (!p) return;
+        currentId = p.id;
+        renderDetail(p, no);
+        gridView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+        if (window.matchMedia('(max-width: 900px)').matches) {
+          layout.dataset.view = 'detail';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.getElementById('pg-prev').addEventListener('click', () => {
+        if (page > 1) { page -= 1; renderGrid(); }
+      });
+      document.getElementById('pg-next').addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(currentItems().length / PAGE_SIZE));
+        if (page < totalPages) { page += 1; renderGrid(); }
+      });
+      document.getElementById('back-grid').addEventListener('click', () => {
+        showGrid();
+        if (window.matchMedia('(max-width: 900px)').matches) layout.dataset.view = 'grid';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('back-cats').addEventListener('click', () => {
+        layout.dataset.view = 'cats';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      document.getElementById('lang-select').addEventListener('change', (e) => {
+        lang = e.target.value;
+        try { localStorage.setItem('huacent-lang', lang); } catch (err) { /* ignore */ }
+        applyLang();
+        renderCats();
+        if (currentId) {
+          const p = PRODUCTS.find((x) => x.id === currentId);
+          const idx = currentItems().findIndex((x) => x.id === currentId);
+          if (p) renderDetail(p, String(idx + 1).padStart(2, '0'));
+        } else {
+          renderGrid();
+        }
+      });
+
+      // 初始化
+      const sel = document.getElementById('lang-select');
+      LANGS.forEach((l) => {
+        const o = document.createElement('option');
+        o.value = l.code;
+        o.textContent = l.label;
+        sel.appendChild(o);
+      });
+
+      applyLang();
+      renderCats();
+      renderGrid();
+    </script>
+  </body>
+</html>
+
